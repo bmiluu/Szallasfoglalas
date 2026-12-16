@@ -3,7 +3,7 @@ using Szallasfoglalas.Data;
 using Szallasfoglalas.DTO;
 using Szallasfoglalas.Models;
 
-namespace PensionBooking.Services;
+namespace Szallasfoglalas.Services;
 
 public class BookingService(PensionDbContext db)
 {

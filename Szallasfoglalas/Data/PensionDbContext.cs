@@ -2,7 +2,7 @@
 
 namespace Szallasfoglalas.Data
 {
-    public class PensionDbContext : DbContext
+    public class PensionDbContext(DbContextOptions<PensionDbContext> options) : DbContext(options)
     {
         public DbSet<Models.RoomType> RoomTypes { get; set; }
         public DbSet<Models.Room> Rooms { get; set; }

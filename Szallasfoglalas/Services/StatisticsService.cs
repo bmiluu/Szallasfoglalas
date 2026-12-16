@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Szallasfoglalas.Data;
 using Szallasfoglalas.Models;
 
-namespace PensionBooking.Services;
+namespace Szallasfoglalas.Services;
 
 public class StatisticsService(PensionDbContext db)
 {

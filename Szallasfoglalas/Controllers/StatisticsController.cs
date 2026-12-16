@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using PensionBooking.Services;
+using Szallasfoglalas.Services;
 
 namespace PensionBooking.Controllers;
 

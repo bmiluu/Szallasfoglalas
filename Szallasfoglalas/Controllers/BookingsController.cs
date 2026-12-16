@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PensionBooking.Services;
+using Szallasfoglalas.Services;
 using Szallasfoglalas.Data;
 using Szallasfoglalas.DTO;
 using Szallasfoglalas.Models;
