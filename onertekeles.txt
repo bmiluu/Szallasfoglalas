@@ -1,0 +1,5 @@
+Mi sikerült: A feladat
+Bán Milán: Nagyon keményen dolgoztam (a jussomért)
+Pápa Attila: Kis pénz, kis foci (na csumi)
+Nehézségek: Tesztek megírása és kiötletelése, feladat elosztása 
+Mit csinálnánk másképpen: .NET helyett egy másik keretrendszer használata (Visual Studio nélkül Linuxon egy katasztrófa a .NET kezelése) és C# helyett egy másik programozási nyelv használata (Go, Javascript)
