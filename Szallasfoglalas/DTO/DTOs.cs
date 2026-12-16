@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Szallasfoglalas.Models;
+using static Szallasfoglalas.Models.Booking;
 
 namespace Szallasfoglalas.DTO
 {
@@ -32,7 +33,7 @@ namespace Szallasfoglalas.DTO
         {
             public string Name { get; set; }
             public int Capacity { get; set; }
-            public uint PricePerNight { get; set; }
+            public decimal PricePerNight { get; set; }
             public string? Description { get; set; }
         }
 
@@ -64,5 +65,21 @@ namespace Szallasfoglalas.DTO
         }
 
         public class ReviewUpdateDTO : ReviewCreateDTO { }
+
+        public record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount);
+
+        public record BookingDTO(
+            int Id,
+            int GuestId,
+            string GuestName,
+            int RoomId,
+            int RoomNumber,
+            DateTime CheckIn,
+            DateTime CheckOut,
+            int NumberOfGuests,
+            BookingStatus Status,
+            decimal TotalPrice,
+            DateTime CreatedAt
+        );
     }
 }

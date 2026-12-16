@@ -15,7 +15,7 @@ namespace Szallasfoglalas.Models
         public int Capacity { get; set; }
 
         [Required(ErrorMessage = "A szoba típus árának megadása kötelező!")]
-        public uint PricePerNight { get; set; }
+        public decimal PricePerNight { get; set; }
         public string? Description { get; set; }
 
     }

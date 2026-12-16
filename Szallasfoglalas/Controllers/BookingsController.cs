@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PensionBooking.Data;
-using PensionBooking.DTOs;
-using PensionBooking.Enums;
 using PensionBooking.Services;
+using Szallasfoglalas.Data;
+using Szallasfoglalas.DTO;
+using Szallasfoglalas.Models;
 
 namespace PensionBooking.Controllers;
 
@@ -11,10 +11,10 @@ namespace PensionBooking.Controllers;
 public class BookingsController(PensionDbContext db, BookingService service) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<PagedResult<BookingDto>>> Get(
+    public async Task<ActionResult<DTOs.PagedResult<DTOs.BookingDTO>>> Get(
         int page = 1,
         int pageSize = 10,
-        BookingStatus? status = null,
+        Booking.BookingStatus? status = null,
         int? guestId = null,
         DateTime? from = null,
         DateTime? to = null,
@@ -46,7 +46,7 @@ public class BookingsController(PensionDbContext db, BookingService service) : C
         var total = await q.CountAsync();
         var items = await q.Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(x => new BookingDto(
+            .Select(x => new DTOs.BookingDTO(
                 x.Id,
                 x.GuestId,
                 x.Guest!.Name,
@@ -60,11 +60,11 @@ public class BookingsController(PensionDbContext db, BookingService service) : C
                 x.CreatedAt
             ))
             .ToListAsync();
-        return Ok(new PagedResult<BookingDto>(items, page, pageSize, total));
+        return Ok(new DTOs.PagedResult<DTOs.BookingDTO>(items, page, pageSize, total));
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<BookingDto>> Get(int id)
+    public async Task<ActionResult<DTOs.BookingDTO>> Get(int id)
     {
         var x = await db
             .Bookings.Include(x => x.Guest)
@@ -73,7 +73,7 @@ public class BookingsController(PensionDbContext db, BookingService service) : C
         return x is null
             ? NotFound()
             : Ok(
-                new BookingDto(
+                new DTOs.BookingDTO(
                     x.Id,
                     x.GuestId,
                     x.Guest!.Name,
@@ -90,7 +90,7 @@ public class BookingsController(PensionDbContext db, BookingService service) : C
     }
 
     [HttpPost]
-    public async Task<ActionResult<BookingDto>> Create(BookingCreateDto d)
+    public async Task<ActionResult<DTOs.BookingDTO>> Create(DTOs.BookingCreateDTO d)
     {
         var x = await service.CreateAsync(d);
         var guest = await db.Guests.FindAsync(x.GuestId);
@@ -98,7 +98,7 @@ public class BookingsController(PensionDbContext db, BookingService service) : C
         return CreatedAtAction(
             nameof(Get),
             new { id = x.Id },
-            new BookingDto(
+            new DTOs.BookingDTO(
                 x.Id,
                 x.GuestId,
                 guest!.Name,
@@ -115,14 +115,14 @@ public class BookingsController(PensionDbContext db, BookingService service) : C
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, BookingUpdateDto d)
+    public async Task<IActionResult> Update(int id, DTOs.BookingUpdateDTO d)
     {
         await service.UpdateAsync(id, d);
         return NoContent();
     }
 
     [HttpPatch("{id:int}/status")]
-    public async Task<IActionResult> ChangeStatus(int id, ChangeBookingStatusDto d)
+    public async Task<IActionResult> ChangeStatus(int id, DTOs.ChangeBookingStatusDTO d)
     {
         await service.ChangeStatusAsync(id, d.Status);
         return NoContent();
@@ -131,7 +131,7 @@ public class BookingsController(PensionDbContext db, BookingService service) : C
     [HttpPost("{id:int}/cancel")]
     public async Task<IActionResult> Cancel(int id)
     {
-        await service.ChangeStatusAsync(id, BookingStatus.Cancelled);
+        await service.ChangeStatusAsync(id, Booking.BookingStatus.Lemondott);
         return NoContent();
     }
 }

@@ -29,7 +29,7 @@ namespace Szallasfoglalas.Models
         public BookingStatus Status { get; set; }
 
         [Required(ErrorMessage = "A foglalás árának megadása kötelező!")]
-        public UInt32 TotalPrice { get; set; }
+        public decimal TotalPrice { get; set; }
 
         [Required(ErrorMessage = "A foglalás létrehozásának dátuma kötelező!")]
         public DateTime CreatedAt { get; set; }

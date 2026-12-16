@@ -14,6 +14,8 @@ namespace Szallasfoglalas.Models
         [Required(ErrorMessage = "Az értékelés dátumának megadása kötelező!")]
         public DateTime CreatedAt { get; set; }
 
-
+        [Required(ErrorMessage = "A foglalás azonosítójának megadása kötelező!")]
+        public int BookingId { get; set; }
+        public Booking? Booking { get; set; }
     }
 }

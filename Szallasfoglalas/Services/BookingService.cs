@@ -1,14 +1,13 @@
 using Microsoft.EntityFrameworkCore;
-using PensionBooking.Data;
-using PensionBooking.DTOs;
-using PensionBooking.Enums;
-using PensionBooking.Models;
+using Szallasfoglalas.Data;
+using Szallasfoglalas.DTO;
+using Szallasfoglalas.Models;
 
 namespace PensionBooking.Services;
 
 public class BookingService(PensionDbContext db)
 {
-    public async Task<Booking> CreateAsync(BookingCreateDto dto)
+    public async Task<Booking> CreateAsync(DTOs.BookingCreateDTO dto)
     {
         ValidateDates(dto.CheckIn, dto.CheckOut);
         var guest = await db.Guests.FindAsync(dto.GuestId)
@@ -23,7 +22,7 @@ public class BookingService(PensionDbContext db)
             throw new InvalidOperationException("A vendégek száma meghaladja a szoba kapacitását.");
         var conflict = await db.Bookings.AnyAsync(x =>
             x.RoomId == dto.RoomId
-            && x.Status != BookingStatus.Cancelled
+            && x.Status != Booking.BookingStatus.Lemondott
             && x.CheckIn < dto.CheckOut
             && x.CheckOut > dto.CheckIn
         );
@@ -37,7 +36,7 @@ public class BookingService(PensionDbContext db)
             CheckIn = dto.CheckIn.Date,
             CheckOut = dto.CheckOut.Date,
             NumberOfGuests = dto.NumberOfGuests,
-            Status = BookingStatus.Pending,
+            Status = Booking.BookingStatus.Függő,
             TotalPrice = nights * room.RoomType.PricePerNight,
             CreatedAt = DateTime.UtcNow,
         };
@@ -46,7 +45,7 @@ public class BookingService(PensionDbContext db)
         return booking;
     }
 
-    public async Task<Booking> UpdateAsync(int id, BookingUpdateDto dto)
+    public async Task<Booking> UpdateAsync(int id, DTOs.BookingUpdateDTO dto)
     {
         ValidateDates(dto.CheckIn, dto.CheckOut);
         var booking = await db
@@ -56,9 +55,9 @@ public class BookingService(PensionDbContext db)
             ?? throw new KeyNotFoundException("A foglalás nem található.");
         if (
             booking.Status
-            is BookingStatus.CheckedIn
-                or BookingStatus.CheckedOut
-                or BookingStatus.Cancelled
+            is Booking.BookingStatus.Bejelentkezett
+                or Booking.BookingStatus.Kijelentkezett
+                or Booking.BookingStatus.Lemondott
         )
             throw new InvalidOperationException(
                 "Ez a foglalás ebben az állapotban már nem módosítható."
@@ -77,7 +76,7 @@ public class BookingService(PensionDbContext db)
             await db.Bookings.AnyAsync(x =>
                 x.Id != id
                 && x.RoomId == dto.RoomId
-                && x.Status != BookingStatus.Cancelled
+                && x.Status != Booking.BookingStatus.Lemondott
                 && x.CheckIn < dto.CheckOut
                 && x.CheckOut > dto.CheckIn
             )
@@ -94,24 +93,24 @@ public class BookingService(PensionDbContext db)
         return booking;
     }
 
-    public async Task ChangeStatusAsync(int id, BookingStatus next)
+    public async Task ChangeStatusAsync(int id, Booking.BookingStatus next)
     {
         var b = await db.Bookings.FindAsync(id)
             ?? throw new KeyNotFoundException("A foglalás nem található.");
         var allowed = (b.Status, next) switch
         {
-            (BookingStatus.Pending, BookingStatus.Confirmed) => true,
-            (BookingStatus.Pending, BookingStatus.Cancelled) => true,
-            (BookingStatus.Confirmed, BookingStatus.CheckedIn) => true,
-            (BookingStatus.Confirmed, BookingStatus.Cancelled) => true,
-            (BookingStatus.CheckedIn, BookingStatus.CheckedOut) => true,
+            (Booking.BookingStatus.Függő, Booking.BookingStatus.Megerősített) => true,
+            (Booking.BookingStatus.Függő, Booking.BookingStatus.Lemondott) => true,
+            (Booking.BookingStatus.Megerősített, Booking.BookingStatus.Bejelentkezett) => true,
+            (Booking.BookingStatus.Megerősített, Booking.BookingStatus.Lemondott) => true,
+            (Booking.BookingStatus.Bejelentkezett, Booking.BookingStatus.Kijelentkezett) => true,
             _ => false,
         };
         if (!allowed)
             throw new InvalidOperationException(
                 $"Érvénytelen állapotváltás: {b.Status} -> {next}."
             );
-        if (next == BookingStatus.Cancelled && DateTime.UtcNow.Date >= b.CheckIn.Date)
+        if (next == Booking.BookingStatus.Lemondott && DateTime.UtcNow.Date >= b.CheckIn.Date)
             throw new InvalidOperationException(
                 "A foglalás csak az érkezés napja előtt mondható le."
             );
