@@ -61,7 +61,7 @@ namespace Szallasfoglalas.DTO
         {
             public int Rating { get; set; }
             public string Comment { get; set; }
-            public int RoomId { get; set; }
+            public int BookingId { get; set; }
         }
 
         public class ReviewUpdateDTO : ReviewCreateDTO { }
@@ -81,5 +81,28 @@ namespace Szallasfoglalas.DTO
             decimal TotalPrice,
             DateTime CreatedAt
         );
+
+        public record GuestDTO(int Id, string Name, string Email, string? Phone, DateTime RegisteredAt);
+        public record ReviewDTO(int Id, int BookingId, int Rating, string? Comment, DateTime CreatedAt);
+
+        public record RoomDTO(
+            int Id,
+            int Number,
+            int Floor,
+            int RoomTypeId,
+            string RoomTypeName,
+            int Capacity,
+            decimal PricePerNight,
+            bool IsActive
+        );
+
+        public record RoomTypeDTO(
+            int Id,
+            string Name,
+            int Capacity,
+            decimal PricePerNight,
+            string? Description
+        );
+
     }
 }

@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PensionBooking.Data;
-using PensionBooking.DTOs;
-using PensionBooking.Models;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Szallasfoglalas.Data;
+using Szallasfoglalas.DTO;
+using Szallasfoglalas.Models;
 
 namespace PensionBooking.Controllers;
 
@@ -10,7 +11,7 @@ namespace PensionBooking.Controllers;
 public class GuestsController(PensionDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<PagedResult<GuestDto>>> Get(int page = 1, int pageSize = 10)
+    public async Task<ActionResult<DTOs.PagedResult<DTOs.GuestDTO>>> Get(int page = 1, int pageSize = 10)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
@@ -18,22 +19,22 @@ public class GuestsController(PensionDbContext db) : ControllerBase
         var total = await q.CountAsync();
         var items = await q.Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(x => new GuestDto(x.Id, x.Name, x.Email, x.Phone, x.RegisteredAt))
+            .Select(x => new DTOs.GuestDTO(x.Id, x.Name, x.Email, x.Phone, x.RegisteredAt))
             .ToListAsync();
-        return Ok(new PagedResult<GuestDto>(items, page, pageSize, total));
+        return Ok(new DTOs.PagedResult<DTOs.GuestDTO>(items, page, pageSize, total));
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<GuestDto>> Get(int id)
+    public async Task<ActionResult<DTOs.GuestDTO>> Get(int id)
     {
         var x = await db.Guests.FindAsync(id);
         return x is null
             ? NotFound()
-            : Ok(new GuestDto(x.Id, x.Name, x.Email, x.Phone, x.RegisteredAt));
+            : Ok(new DTOs.GuestDTO(x.Id, x.Name, x.Email, x.Phone, x.RegisteredAt));
     }
 
     [HttpPost]
-    public async Task<ActionResult<GuestDto>> Create(GuestCreateDto d)
+    public async Task<ActionResult<DTOs.GuestDTO>> Create(DTOs.GuestCreateDTO d)
     {
         var x = new Guest
         {
@@ -44,12 +45,12 @@ public class GuestsController(PensionDbContext db) : ControllerBase
         };
         db.Guests.Add(x);
         await db.SaveChangesAsync();
-        var dto = new GuestDto(x.Id, x.Name, x.Email, x.Phone, x.RegisteredAt);
+        var dto = new DTOs.GuestDTO(x.Id, x.Name, x.Email, x.Phone, x.RegisteredAt);
         return CreatedAtAction(nameof(Get), new { id = x.Id }, dto);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, GuestUpdateDto d)
+    public async Task<IActionResult> Update(int id, DTOs.GuestUpdateDTO d)
     {
         var x = await db.Guests.FindAsync(id);
         if (x is null)

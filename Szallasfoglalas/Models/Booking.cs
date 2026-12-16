@@ -41,5 +41,7 @@ namespace Szallasfoglalas.Models
         [Required(ErrorMessage = "A szoba azonosítójának megadása kötelező!")]
         public int RoomId { get; set; }
         public Room? Room { get; set; }
+
+        public Review? Review { get; set; }
     }
 }

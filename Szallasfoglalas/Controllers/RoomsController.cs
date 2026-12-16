@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PensionBooking.Data;
-using PensionBooking.DTOs;
-using PensionBooking.Enums;
-using PensionBooking.Models;
+using Szallasfoglalas.Data;
+using Szallasfoglalas.DTO;
+using Szallasfoglalas.Models;
 
 namespace PensionBooking.Controllers;
 
@@ -11,7 +10,7 @@ namespace PensionBooking.Controllers;
 public class RoomsController(PensionDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<PagedResult<RoomDto>>> Get(int page = 1, int pageSize = 10)
+    public async Task<ActionResult<DTOs.PagedResult<DTOs.RoomDTO>>> Get(int page = 1, int pageSize = 10)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
@@ -19,7 +18,7 @@ public class RoomsController(PensionDbContext db) : ControllerBase
         var total = await q.CountAsync();
         var items = await q.Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(x => new RoomDto(
+            .Select(x => new DTOs.RoomDTO(
                 x.Id,
                 x.Number,
                 x.Floor,
@@ -30,11 +29,11 @@ public class RoomsController(PensionDbContext db) : ControllerBase
                 x.IsActive
             ))
             .ToListAsync();
-        return Ok(new PagedResult<RoomDto>(items, page, pageSize, total));
+        return Ok(new DTOs.PagedResult<DTOs.RoomDTO>(items, page, pageSize, total));
     }
 
     [HttpGet("available")]
-    public async Task<ActionResult<List<RoomDto>>> Available(
+    public async Task<ActionResult<List<DTOs.RoomDTO>>> Available(
         DateTime checkIn,
         DateTime checkOut,
         int guests = 1
@@ -49,13 +48,13 @@ public class RoomsController(PensionDbContext db) : ControllerBase
                 r.IsActive
                 && r.RoomType!.Capacity >= guests
                 && !r.Bookings.Any(b =>
-                    b.Status != BookingStatus.Cancelled
+                    b.Status != Booking.BookingStatus.Lemondott
                     && b.CheckIn < checkOut
                     && b.CheckOut > checkIn
                 )
             );
         return Ok(
-            await q.Select(x => new RoomDto(
+            await q.Select(x => new DTOs.RoomDTO(
                     x.Id,
                     x.Number,
                     x.Floor,
@@ -70,13 +69,13 @@ public class RoomsController(PensionDbContext db) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<RoomDto>> Get(int id)
+    public async Task<ActionResult<DTOs.RoomDTO>> Get(int id)
     {
         var x = await db.Rooms.Include(x => x.RoomType).FirstOrDefaultAsync(x => x.Id == id);
         return x is null
             ? NotFound()
             : Ok(
-                new RoomDto(
+                new DTOs.RoomDTO(
                     x.Id,
                     x.Number,
                     x.Floor,
@@ -90,7 +89,7 @@ public class RoomsController(PensionDbContext db) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<RoomDto>> Create(RoomCreateDto d)
+    public async Task<ActionResult<DTOs.RoomDTO>> Create(DTOs.RoomCreateDTO d)
     {
         var type = await db.RoomTypes.FindAsync(d.RoomTypeId);
         if (type is null)
@@ -107,7 +106,7 @@ public class RoomsController(PensionDbContext db) : ControllerBase
         return CreatedAtAction(
             nameof(Get),
             new { id = x.Id },
-            new RoomDto(
+            new DTOs.RoomDTO(
                 x.Id,
                 x.Number,
                 x.Floor,
@@ -121,7 +120,7 @@ public class RoomsController(PensionDbContext db) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, RoomUpdateDto d)
+    public async Task<IActionResult> Update(int id, DTOs.RoomUpdateDTO d)
     {
         var x = await db.Rooms.FindAsync(id);
         if (x is null)

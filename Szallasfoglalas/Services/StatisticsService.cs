@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using PensionBooking.Data;
-using PensionBooking.Enums;
+using Szallasfoglalas.Data;
+using Szallasfoglalas.Models;
 
 namespace PensionBooking.Services;
 
@@ -15,7 +15,7 @@ public class StatisticsService(PensionDbContext db)
                 BookingCount = t
                     .Rooms.SelectMany(r => r.Bookings)
                     .Count(b =>
-                        b.Status != BookingStatus.Cancelled && b.CheckIn < to && b.CheckOut > from
+                        b.Status != Booking.BookingStatus.Lemondott && b.CheckIn < to && b.CheckOut > from
                     ),
             })
             .ToListAsync();
@@ -23,7 +23,7 @@ public class StatisticsService(PensionDbContext db)
     public async Task<object> RevenueAsync(DateTime from, DateTime to) =>
         await db
             .Bookings.Where(b =>
-                b.Status != BookingStatus.Cancelled && b.CheckIn < to && b.CheckOut > from
+                b.Status != Booking.BookingStatus.Lemondott && b.CheckIn < to && b.CheckOut > from
             )
             .GroupBy(b => new { b.CheckIn.Year, b.CheckIn.Month })
             .Select(g => new
@@ -55,7 +55,7 @@ public class StatisticsService(PensionDbContext db)
             {
                 g.Id,
                 g.Name,
-                BookingCount = g.Bookings.Count(b => b.Status != BookingStatus.Cancelled),
+                BookingCount = g.Bookings.Count(b => b.Status != Booking.BookingStatus.Lemondott),
             })
             .OrderByDescending(x => x.BookingCount)
             .Take(10)

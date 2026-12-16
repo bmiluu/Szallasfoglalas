@@ -14,5 +14,7 @@ namespace Szallasfoglalas.Models
         [Phone(ErrorMessage = "Érvénytelen telefonszám.")]
         public string Phone { get; set; }
         public DateTime RegisteredAt { get; set; } = DateTime.Now;
+
+        public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     }
 }

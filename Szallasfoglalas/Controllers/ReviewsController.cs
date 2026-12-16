@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PensionBooking.Data;
-using PensionBooking.DTOs;
-using PensionBooking.Enums;
-using PensionBooking.Models;
+
+using Szallasfoglalas.DTO;
+using Szallasfoglalas.Models;
+using Szallasfoglalas.Data;
 
 namespace PensionBooking.Controllers;
 
@@ -11,7 +11,7 @@ namespace PensionBooking.Controllers;
 public class ReviewsController(PensionDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<PagedResult<ReviewDto>>> Get(int page = 1, int pageSize = 10)
+    public async Task<ActionResult<DTOs.PagedResult<DTOs.ReviewDTO>>> Get(int page = 1, int pageSize = 10)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
@@ -19,18 +19,18 @@ public class ReviewsController(PensionDbContext db) : ControllerBase
         var total = await q.CountAsync();
         var items = await q.Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(x => new ReviewDto(x.Id, x.BookingId, x.Rating, x.Comment, x.CreatedAt))
+            .Select(x => new DTOs.ReviewDTO(x.Id, x.BookingId, x.Rating, x.Comment, x.CreatedAt))
             .ToListAsync();
-        return Ok(new PagedResult<ReviewDto>(items, page, pageSize, total));
+        return Ok(new DTOs.PagedResult<DTOs.ReviewDTO>(items, page, pageSize, total));
     }
 
     [HttpPost]
-    public async Task<ActionResult<ReviewDto>> Create(ReviewCreateDto d)
+    public async Task<ActionResult<DTOs.ReviewDTO>> Create(DTOs.ReviewCreateDTO d)
     {
         var booking = await db.Bookings.FindAsync(d.BookingId);
         if (booking is null)
             return NotFound("A foglalás nem található.");
-        if (booking.Status != BookingStatus.CheckedOut)
+        if (booking.Status != Booking.BookingStatus.Kijelentkezett)
             return Conflict("Értékelést csak lezárult foglalásra lehet adni.");
         if (await db.Reviews.AnyAsync(x => x.BookingId == d.BookingId))
             return Conflict("Ehhez a foglaláshoz már tartozik értékelés.");
@@ -43,7 +43,7 @@ public class ReviewsController(PensionDbContext db) : ControllerBase
         };
         db.Reviews.Add(x);
         await db.SaveChangesAsync();
-        var dto = new ReviewDto(x.Id, x.BookingId, x.Rating, x.Comment, x.CreatedAt);
+        var dto = new DTOs.ReviewDTO(x.Id, x.BookingId, x.Rating, x.Comment, x.CreatedAt);
         return Created($"/api/reviews", dto);
     }
 }

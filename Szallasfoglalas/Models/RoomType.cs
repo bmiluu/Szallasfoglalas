@@ -18,5 +18,7 @@ namespace Szallasfoglalas.Models
         public decimal PricePerNight { get; set; }
         public string? Description { get; set; }
 
+        public ICollection<Room> Rooms { get; set; } = new List<Room>();
+
     }
 }
