@@ -31,7 +31,7 @@ namespace Szallasfoglalas.Data
                 e.Property(x => x.Floor).IsRequired();
                 e.Property(x => x.IsActive).IsRequired();
                 e.HasOne(x => x.RoomType)
-                    .WithMany()
+                    .WithMany(x => x.Rooms)
                     .HasForeignKey(x => x.RoomTypeId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
@@ -51,7 +51,7 @@ namespace Szallasfoglalas.Data
                 e.Property(x => x.Status).IsRequired();
                 e.Property(x => x.TotalPrice).HasPrecision(12, 2);
                 e.HasOne(x => x.Guest)
-                    .WithMany()
+                    .WithMany(x => x.Bookings)
                     .HasForeignKey(x => x.GuestId)
                     .OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(x => x.Room)
@@ -72,7 +72,7 @@ namespace Szallasfoglalas.Data
                 e.Property(x => x.Rating).IsRequired();
                 e.Property(x => x.Comment).HasMaxLength(500);
                 e.HasOne(x => x.Booking)
-                    .WithMany()
+                    .WithOne(x => x.Review)
                     .HasForeignKey(x => x.BookingId)
                     .OnDelete(DeleteBehavior.Restrict);
                 e.ToTable(t =>
