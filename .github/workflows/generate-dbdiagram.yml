@@ -2,7 +2,7 @@ name: Update Database Diagram (PNG)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
 
 permissions:
   contents: write
