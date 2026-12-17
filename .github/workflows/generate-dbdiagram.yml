@@ -32,7 +32,8 @@ jobs:
 
       - name: Render PNG from Mermaid
         run: |
-          npx -y @mermaid-js/mermaid-cli -i schema.mmd -o database-diagram.png -b white
+          echo '{"args": ["--no-sandbox"]}' > puppeteer-config.json
+          npx -y @mermaid-js/mermaid-cli -p puppeteer-config.json -i schema.mmd -o database-diagram.png -b white
 
       - name: Commit updated PNG diagram
         run: |
