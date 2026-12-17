@@ -27,7 +27,8 @@ jobs:
       - name: Generate Mermaid ERD from EF Core Source
         run: |
           dotnet tool install --global ProjGraph.Cli
-          projgraph erd Szallasfoglalas -o schema.mmd
+          CONTEXT_FILE=$(find Szallasfoglalas -name "*DbContext.cs" | head -n 1)
+          projgraph erd "$CONTEXT_FILE" -o schema.mmd
 
       - name: Render PNG from Mermaid
         run: |
