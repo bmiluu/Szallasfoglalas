@@ -46,6 +46,8 @@ Az alkalmazás elindulásakor migrálódik az adatbázist, majd létrehozódnak 
 - `Booking`: foglalás
 - `Review`: értékelés
 
+[<img src="database-diagram.png">](https://github.com/bmiluu/Szallasfoglalas/blob/master/database-diagram.png?raw=true)
+
 A kapcsolatok és főbb megszorítások a `Data/PensionDbContext.cs` fájlban vannak konfigurálva. A törlés idegen kulcsoknál korlátozott (`Restrict`), hogy foglalással rendelkező vendég, szoba, szobatípus ne legyen véletlenül törölhető.
 
 ## Végpontok
