@@ -1,15 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Szallasfoglalas.Models;
 
 namespace Szallasfoglalas.Data
 {
     public class PensionDbContext(DbContextOptions<PensionDbContext> options) : DbContext(options)
     {
-        public DbSet<RoomType> RoomTypes => Set<RoomType>();
-        public DbSet<Room> Rooms => Set<Room>();
-        public DbSet<Guest> Guests => Set<Guest>();
-        public DbSet<Booking> Bookings => Set<Booking>();
-        public DbSet<Review> Reviews => Set<Review>();
+        public DbSet<Models.RoomType> RoomTypes => Set<Models.RoomType>();
+        public DbSet<Models.Room> Rooms => Set<Models.Room>();
+        public DbSet<Models.Guest> Guests => Set<Models.Guest>();
+        public DbSet<Models.Booking> Bookings => Set<Models.Booking>();
+        public DbSet<Models.Review> Reviews => Set<Models.Review>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -75,7 +74,7 @@ namespace Szallasfoglalas.Data
                 e.Property(x => x.Comment).HasMaxLength(500);
                 e.HasOne(x => x.Booking)
                     .WithOne(x => x.Review)
-                    .HasForeignKey(x => x.BookingId)
+                    .HasForeignKey<Models.Review>(x => x.BookingId)
                     .OnDelete(DeleteBehavior.Restrict);
                 e.ToTable(t =>
                 {
