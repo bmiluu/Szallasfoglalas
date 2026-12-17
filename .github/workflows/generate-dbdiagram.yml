@@ -1,0 +1,49 @@
+name: Update Database Diagram (PNG)
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - '**/Models/**'
+      - '**/Migrations/**'
+      - '**/*DbContext.cs'
+
+permissions:
+  contents: write
+
+jobs:
+  build-diagram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' # Change to '9.0.x' or '10.0.x' if needed
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build .NET Data Project
+        run: dotnet build Szallasfoglalas/Szallasfoglalas.csproj -c Release
+
+      - name: Generate Mermaid ERD from EF Migrations
+        run: |
+          dotnet tool install --global Gman.Siren
+          siren-gen -a Szallasfoglalas/bin/Release/net8.0/Szallasfoglalas.dll -o schema.mmd
+
+      - name: Render PNG from Mermaid
+        run: |
+          npx -y @mermaid-js/mermaid-cli -i schema.mmd -o db-diagram.png -b white
+
+      - name: Commit updated PNG diagram
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add database-diagram.png
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update database ERD image"
+          git push
