@@ -1,14 +1,16 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Szallasfoglalas.Models;
 
 namespace Szallasfoglalas.Data
 {
     public class PensionDbContext(DbContextOptions<PensionDbContext> options) : DbContext(options)
     {
-        public DbSet<Models.RoomType> RoomTypes { get; set; }
-        public DbSet<Models.Room> Rooms { get; set; }
-        public DbSet<Models.Guest> Guests { get; set; }
-        public DbSet<Models.Booking> Bookings { get; set; }
-        public DbSet<Models.Review> Reviews { get; set; }
+        public DbSet<RoomType> RoomTypes => Set<RoomType>();
+        public DbSet<Room> Rooms => Set<Room>();
+        public DbSet<Guest> Guests => Set<Guest>();
+        public DbSet<Booking> Bookings => Set<Booking>();
+        public DbSet<Review> Reviews => Set<Review>();
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
