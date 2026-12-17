@@ -3,10 +3,6 @@ name: Update Database Diagram (PNG)
 on:
   push:
     branches: [ master ]
-    paths:
-      - '**/Models/**'
-      - '**/Migrations/**'
-      - '**/*DbContext.cs'
 
 permissions:
   contents: write
