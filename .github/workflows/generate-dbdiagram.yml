@@ -1,4 +1,4 @@
-name: Update Database Diagram (PNG)
+name: Update Database Diagram (PNG) 
 
 on:
   push:
